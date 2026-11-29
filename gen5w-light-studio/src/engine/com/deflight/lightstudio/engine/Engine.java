@@ -118,6 +118,7 @@ public final class Engine {
 
     static File saved() {
         String d = System.getenv("HMGAPI_DATA");
+        if (d == null) d = System.getenv("LS_DATA");   // the NEMESIS-only package
         return new File(d != null ? d : "/data/local/tmp", "saved.txt");
     }
 
@@ -156,7 +157,11 @@ public final class Engine {
 
     static final String[] PNAME = { "Guest", "Profile 1", "Profile 2" };
 
-    static File settingsFile() { return new File(System.getProperty("ls.settings", "/data/hmgapi/settings/" + MOD + ".json")); }
+    /** HMG-API's settings file for this mod, or (the NEMESIS-only package, LS_SETTINGS) the app's own */
+    static File settingsFile() {
+        String own = System.getenv("LS_SETTINGS");
+        return new File(System.getProperty("ls.settings", own != null ? own : "/data/hmgapi/settings/" + MOD + ".json"));
+    }
     static long settingsStamp = -1;
     static String settingsText = "{}";
 

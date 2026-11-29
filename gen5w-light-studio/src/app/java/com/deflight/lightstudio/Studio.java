@@ -331,14 +331,29 @@ public final class Studio extends Activity {
                         j = pending; pending = null;
                         if (j == null) { pushing = false; return; }
                     }
+                    saveOwn(j);   // the NEMESIS-only package's engine reads this file
                     try {
                         Daemon.settingSet(j);
                     } catch (final Exception e) {
-                        ui.post(new Runnable() { @Override public void run() { pushFailed(e.getMessage()); } });
+                        // no HMG-API at all: the NEMESIS-only package, the own file is enough
+                        if (!"HMG-API isn't running".equals(e.getMessage()))
+                            ui.post(new Runnable() { @Override public void run() { pushFailed(e.getMessage()); } });
                     }
                 }
             }
         }.start();
+    }
+
+    /** files/settings.json, written whole then renamed so the engine never reads half of it */
+    void saveOwn(String json) {
+        try {
+            java.io.File dir = getFilesDir(), tmp = new java.io.File(dir, "settings.json.tmp");
+            java.io.FileOutputStream o = new java.io.FileOutputStream(tmp);
+            try { o.write(json.getBytes("UTF-8")); } finally { o.close(); }
+            tmp.renameTo(new java.io.File(dir, "settings.json"));
+        } catch (Exception e) {
+            // the HMG-API route doesn't need it
+        }
     }
 
     void pushFailed(String why) {

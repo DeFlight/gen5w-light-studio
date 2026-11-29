@@ -46,4 +46,16 @@ if [ -n "${MKNEMESISMOD:-}" ]; then
     mv $B/nemesis/*-nemesis.zip out/$ID-v$V-nemesis-usb.zip
     mv $B/nemesis/*-nemesis-package.zip out/$ID-v$V-nemesis-package.zip
 fi
+
+# the NEMESIS-only package (no HMG-API): nemesis/ with the app and engine as its payload
+NV=$(echo "$V" | sed 's/-.*//')
+N=$B/nemesis-only/pkg && mkdir -p $N/payload $B/nemesis-only/usb/packages
+cp -r nemesis/bin nemesis/scripts $N/
+sed -e "s/@PACKAGE_VERSION@/$NV/" -e "s/@VERSION@/$V/" nemesis/NEMESIS.data.in > $N/NEMESIS.data
+cp $B/mod/engine.jar $B/mod/app/LightStudio.apk $N/payload/
+(cd $N && find . -exec touch -d '2026-01-01 00:00:00' {} + && find . -type f | sed 's#^\./##' | LC_ALL=C sort | zip -X -q ../../../$ID-v$V-nemesis-only-package.zip -@)
+cp out/$ID-v$V-nemesis-only-package.zip $B/nemesis-only/usb/packages/deflight.lightstudio.zip
+printf '[nemesis]\nversion=1.0\ntype=install\npath=packages/deflight.lightstudio.zip\n' > $B/nemesis-only/usb/NEMESIS.data
+(cd $B/nemesis-only/usb && zip -X -q -r ../../../$ID-v$V-nemesis-only-usb.zip NEMESIS.data packages)
+
 (cd out && sha256sum $ID-v$V*.zip > SHA256SUMS && cat SHA256SUMS)

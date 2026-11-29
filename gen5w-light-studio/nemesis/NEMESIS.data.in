@@ -1,0 +1,25 @@
+[nemesis]
+version=1.1
+id=deflight.lightstudio
+name=Gen5W Light Studio
+type=application
+package-version=@PACKAGE_VERSION@
+short-desc="Your own ambient lights: everyday, holidays and your dates."
+detailed-desc="Gen5W Light Studio @VERSION@ (DeFlight, LLC), on its own without HMG-API: upper and lower lights, styles, the car's presets, Hyundai and Kia color wheels, per car profile. Open it with Launch. Uninstalling puts the car's own light settings back."
+os="any"
+models="any"
+preinstall=scripts/preinstall.sh
+postinstall=scripts/postinstall.sh
+preuninstall=scripts/preuninstall.sh
+
+[app.0]
+kind=sh
+path=bin/open.sh
+uid=root
+
+[service.0]
+name=engine
+kind=sh
+path=bin/engine.sh
+uid=root
+mode=background
