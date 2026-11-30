@@ -52,7 +52,20 @@ NV=$(echo "$V" | sed 's/-.*//')
 N=$B/nemesis-only/pkg && mkdir -p $N/payload $B/nemesis-only/usb/packages
 cp -r nemesis/bin nemesis/scripts $N/
 sed -e "s/@PACKAGE_VERSION@/$NV/" -e "s/@VERSION@/$V/" nemesis/NEMESIS.data.in > $N/NEMESIS.data
-cp $B/mod/engine.jar $B/mod/app/LightStudio.apk $N/payload/
+# its own app build: Route.NEMESIS_ONLY, so the app never contacts HMG-API
+NA=$B/nemesis-only/app && rm -rf $NA && mkdir -p $NA/src $NA/classes $NA/dex
+cp -r src/app/java/. $NA/src/
+sed -i 's/NEMESIS_ONLY = false/NEMESIS_ONLY = true/' $NA/src/com/deflight/lightstudio/Route.java
+# HMG-API's connection is not in this build at all: a stand-in that can't connect to anything
+printf 'package com.deflight.lightstudio;\nfinal class Daemon {\n    private Daemon() {}\n    static void settingSet(String json) throws java.io.IOException { throw new java.io.IOException("not in the NEMESIS-only build"); }\n}\n' > $NA/src/com/deflight/lightstudio/Daemon.java
+javac --release 8 -Xlint:-options -encoding UTF-8 -nowarn -cp "$ANDROID_JAR" -d $NA/classes $(find $NA/src src/common -name '*.java')
+"$BUILD_TOOLS/d8" --release --min-api 19 --lib "$ANDROID_JAR" --output $NA/dex $(find $NA/classes -name '*.class')
+"$BUILD_TOOLS/aapt" package -f -M src/app/AndroidManifest.xml -S src/app/res -I "$ANDROID_JAR" -F $NA/unsigned.apk
+(cd $NA/dex && "$BUILD_TOOLS/aapt" add ../unsigned.apk classes.dex >/dev/null)
+"$BUILD_TOOLS/zipalign" -f 4 $NA/unsigned.apk $NA/aligned.apk
+"$BUILD_TOOLS/apksigner" sign --v4-signing-enabled false --ks "$APP_KEYSTORE" --ks-pass "pass:$APP_KEYSTORE_PASS" \
+    --out $N/payload/LightStudio.apk $NA/aligned.apk
+cp $B/mod/engine.jar $N/payload/
 (cd $N && find . -exec touch -d '2026-01-01 00:00:00' {} + && find . -type f | sed 's#^\./##' | LC_ALL=C sort | zip -X -q ../../../$ID-v$V-nemesis-only-package.zip -@)
 cp out/$ID-v$V-nemesis-only-package.zip $B/nemesis-only/usb/packages/deflight.lightstudio.zip
 printf '[nemesis]\nversion=1.0\ntype=install\npath=packages/deflight.lightstudio.zip\n' > $B/nemesis-only/usb/NEMESIS.data

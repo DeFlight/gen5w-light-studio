@@ -331,15 +331,14 @@ public final class Studio extends Activity {
                         j = pending; pending = null;
                         if (j == null) { pushing = false; return; }
                     }
-                    saveOwn(j);   // the NEMESIS-only package's engine reads this file
-                    try {
-                        Daemon.settingSet(j);
-                    } catch (final Exception e) {
-                        // the NEMESIS-only package: no HMG-API, or an HMG-API that didn't install this
-                        // app and refuses it ("not allowed"); its engine reads the own file
-                        String m = String.valueOf(e.getMessage());
-                        if (!m.equals("HMG-API isn't running") && !m.contains("not allowed"))
+                    if (Route.NEMESIS_ONLY) {
+                        saveOwn(j);   // the NEMESIS-only package's engine reads this file; HMG-API is never contacted
+                    } else {
+                        try {
+                            Daemon.settingSet(j);
+                        } catch (final Exception e) {
                             ui.post(new Runnable() { @Override public void run() { pushFailed(e.getMessage()); } });
+                        }
                     }
                 }
             }

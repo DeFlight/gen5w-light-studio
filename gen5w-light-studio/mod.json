@@ -1,7 +1,7 @@
 {
   "id": "gen5w-light-studio",
   "name": "Gen5W Light Studio",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "hmgapi": ">=1.0.0",
   "authors": [
     "DeFlight, LLC"
