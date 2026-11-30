@@ -335,8 +335,10 @@ public final class Studio extends Activity {
                     try {
                         Daemon.settingSet(j);
                     } catch (final Exception e) {
-                        // no HMG-API at all: the NEMESIS-only package, the own file is enough
-                        if (!"HMG-API isn't running".equals(e.getMessage()))
+                        // the NEMESIS-only package: no HMG-API, or an HMG-API that didn't install this
+                        // app and refuses it ("not allowed"); its engine reads the own file
+                        String m = String.valueOf(e.getMessage());
+                        if (!m.equals("HMG-API isn't running") && !m.contains("not allowed"))
                             ui.post(new Runnable() { @Override public void run() { pushFailed(e.getMessage()); } });
                     }
                 }
