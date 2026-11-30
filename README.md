@@ -1,6 +1,6 @@
 # Gen5W Light Studio
 
-An [HMG-API](https://github.com/Open-HMG/HMG-API) mod that runs your car's ambient lights: an Everyday light of your own, plus the holidays and three dates of yours that take over on their day. The upper and lower lights each get their own colors and style. On the car it's called **Light Studio**.
+Runs your car's ambient lights, as an [HMG-API](https://github.com/Open-HMG/HMG-API) mod or as a NEMESIS package on its own: an Everyday light of your own, plus the holidays and three dates of yours that take over on their day. The upper and lower lights each get their own colors and style. On the car it's called **Light Studio**.
 
 By DeFlight, LLC.
 
@@ -8,6 +8,13 @@ By DeFlight, LLC.
 
 > [!IMPORTANT]
 > **Tested on the Hyundai Ioniq 6; reported working on the Kia EV6.** Light Studio drives the ambient light of a Gen5W head unit: both zones (upper and lower) where the car has two, the one light where it has one. Other cars may work; see [Compatibility](#compatibility).
+
+> [!NOTE]
+> **Two versions, same Light Studio.** Install **one**, not both:
+> - **With HMG-API:** the HMG-API mod, with its Light Studio tile in the app menu.
+> - **NEMESIS only:** a NEMESIS package that needs no HMG-API. Open it with **Launch** in NEMESIS Manager.
+>
+> See [Install](#install).
 
 ![The Everyday page](docs/img/everyday.png)
 
@@ -104,14 +111,15 @@ Some cars (the Kia EV6, for one) have one ambient light, not an upper and a lowe
 
 - **The car's own light settings** don't do anything while Light Studio is on. Light Studio puts its own lights back within 10 seconds.
 - **Link to drive mode** (the car's option that colors the lights by drive mode) is turned off while Light Studio is on, because the car shows custom colors only with it off. It comes back when Light Studio is turned off.
-- **Removing the mod** or turning it off in the HMG-API app puts the car's own light settings back first.
+- **Removing Light Studio** (the mod in the HMG-API app, or the package in NEMESIS Manager) or turning the mod off puts the car's own light settings back first.
 - **If the car is switched off** while Light Studio is on, your own car settings are still kept, so they are what come back when Light Studio is turned off.
-- **Settings** are kept by HMG-API and changed only on the Light Studio screen. They aren't on the mod's page in the HMG-API app.
+- **Settings** are changed only on the Light Studio screen. The HMG-API version keeps them in HMG-API; the NEMESIS-only version in the app itself.
+- **Only one version at a time.** The NEMESIS-only package won't install over the HMG-API mod, and the HMG-API mod stays idle if the NEMESIS-only package is on the car.
 
 ## Requirements
 
-- A car with a **Gen5W** navigation head unit, the head unit HMG-API supports, and a two-zone ambient light (upper and lower).
-- **[HMG-API](https://github.com/Open-HMG/HMG-API)** installed ([Installing HMG-API](https://github.com/Open-HMG/HMG-API/wiki/Installing-HMG-API)). After a car firmware update, HMG-API has to be installed again.
+- A car with a **Gen5W** navigation head unit and a 64-color ambient light.
+- **Either** [HMG-API](https://github.com/Open-HMG/HMG-API) ([Installing HMG-API](https://github.com/Open-HMG/HMG-API/wiki/Installing-HMG-API)), **or** NEMESIS for the NEMESIS-only version. After a car firmware update, either has to be installed again.
 - No hook map is needed: Light Studio uses the same light calls as the car's own settings.
 
 ## Compatibility
@@ -126,56 +134,60 @@ Some cars (the Kia EV6, for one) have one ambient light, not an upper and a lowe
 
 **May work** on other Gen5W Hyundai and Kia cars with a 64-color ambient light. Light Studio looks up the light's calls on the car and leaves the lights alone if they aren't there. Genesis cars aren't known yet and get the Hyundai colors.
 
-Tried it on another car, or something doesn't work? Please [open an issue](../../issues/new?template=car-report.yml). The form asks for your car and its software, the versions, what you set and what the lights did, and a screenshot of the Light Studio log from the HMG-API app.
+Tried it on another car, or something doesn't work? Please [report a bug](../../issues/new?template=bug-report.yml) or [say it works on your car](../../issues/new?template=works-on-my-car.yml). The forms ask for your car and its software, the versions and, for a bug, what you set, what the lights did and the Light Studio log: a screenshot from the HMG-API app, or `/data/lightstudio/engine.log` with the NEMESIS-only version.
 
 ## Install
 
-Install [HMG-API](https://github.com/Open-HMG/HMG-API/wiki/Installing-HMG-API) first. Then download one of these from [Releases](../../releases):
+Pick **one** version. Download its files from [Releases](../../releases).
 
-| File | For |
-|---|---|
-| `gen5w-light-studio-v<version>-hmgapi-usb.zip` | installing from the HMG-API app with a USB drive |
-| `gen5w-light-studio-v<version>-nemesis-usb.zip` | installing from NEMESIS with a USB drive |
-| `gen5w-light-studio-v<version>-nemesis-package.zip` | the NEMESIS package itself, for the Package Store or `nemesis install`. Not for unzipping onto a drive |
-| `gen5w-light-studio-v<version>.zip` | the signed mod on its own |
+| File | Version | For |
+|---|---|---|
+| `gen5w-light-studio-v<version>-hmgapi-usb.zip` | With HMG-API | installing from the HMG-API app with a USB drive |
+| `gen5w-light-studio-v<version>.zip` | With HMG-API | the signed mod on its own |
+| `gen5w-light-studio-v<version>-nemesis-only-usb.zip` | NEMESIS only | installing from NEMESIS with a USB drive |
+| `gen5w-light-studio-v<version>-nemesis-only-package.zip` | NEMESIS only | the NEMESIS package itself, for the Package Store or `nemesis install`. Not for unzipping onto a drive |
 
-### With the HMG-API app
+### With HMG-API
+
+Install [HMG-API](https://github.com/Open-HMG/HMG-API/wiki/Installing-HMG-API) first.
 
 1. Unzip `gen5w-light-studio-v<version>-hmgapi-usb.zip` onto the top level of a FAT32 or exFAT USB drive, so the drive has `HMGAPI/updates/gen5w-light-studio-v<version>.zip`.
 2. Plug the drive into the car and install the mod from the updates page in the HMG-API app.
 3. Tap **Apply changes**.
+4. **Restart the head unit**, so the **Light Studio** tile shows up in the app menu.
 
 To remove it, use **Remove** on Gen5W Light Studio in the HMG-API app.
 
-### With NEMESIS
+### NEMESIS only
 
-1. Unzip `gen5w-light-studio-v<version>-nemesis-usb.zip` onto the top level of a FAT32 or exFAT USB drive, so the drive has `NEMESIS.data` and the `packages` folder at its top level. Keep only one NEMESIS package on the drive.
+No HMG-API needed. If the HMG-API version is installed, remove it first.
+
+1. Unzip `gen5w-light-studio-v<version>-nemesis-only-usb.zip` onto the top level of a FAT32 or exFAT USB drive, so the drive has `NEMESIS.data` and the `packages` folder at its top level. Keep only one NEMESIS package on the drive.
 2. Once Android is up, plug the drive into the car and confirm the install of "Gen5W Light Studio".
-3. Restart the head unit if it asks, then take the drive out.
+3. Take the drive out. Open Light Studio with **Launch** on Gen5W Light Studio in NEMESIS Manager.
 
-HMG-API installs and applies the mod for you. To remove it, uninstall the package in NEMESIS Manager.
+To remove it, uninstall the package in NEMESIS Manager.
 
 ### After installing
 
-1. **Restart the head unit**, so the **Light Studio** tile shows up in the app menu.
-2. Open **Light Studio** and set your Everyday light. Light Studio starts on.
+Open **Light Studio** and set your Everyday light. Light Studio starts on.
 
 Updates install the same way and keep your settings.
 
 ## How it works
 
-- **The screen** (the Light Studio app) saves your choices to HMG-API's settings for the mod.
-- **The engine** is a small service HMG-API runs as root. Once a second it reads those settings and works out what to show: a See preview, today's My Date or holiday, or Everyday, for the car's current profile. It then drives the lights with the same calls the car's own settings use:
+- **The screen** (the Light Studio app) saves your choices: to HMG-API's settings for the mod, or with the NEMESIS-only version to the app's own file. The NEMESIS-only app has no HMG-API code in it.
+- **The engine** is a small service run as root, by HMG-API or by NEMESIS at boot. Once a second it reads those settings and works out what to show: a See preview, today's My Date or holiday, or Everyday, for the car's current profile. It then drives the lights with the same calls the car's own settings use:
   - the upper light's color (`setSMLRGB`) and the lower light's color (`setDualLightALL`);
   - two-color or one-color mode, Brightness with speed, brightness, Dimmed in dark and the drive-mode link.
 - **Presets** (Polar White, Moon White, Orchid Green, Jade Green) are sent with 256 added to each value, the way the car's own settings send them.
 - **Hyundai or Kia** comes from the car's model code (`ro.build.product`, e.g. `CVEV` for the EV6), checked against the Kia models in HMG-API's maps. A car that reports no dual light gets only the one light's calls.
 - **The call numbers** are looked up on the car at start, by method name, from the car's own interfaces, and each method is checked for the arguments Light Studio sends. If the upper light's calls aren't all there, Light Studio leaves the lights alone; with no lower light calls it drives the upper light only. The log lists what it found.
-- **Before it first changes the lights,** the engine keeps the car's own light settings. Turning Light Studio off, turning the mod off or removing it sends them back.
+- **Before it first changes the lights,** the engine keeps the car's own light settings. Turning Light Studio off, turning the mod off or removing it (either version) sends them back.
 
 ## Building
 
-`gen5w-light-studio/build.sh` builds the app, the engine and all the release files into `gen5w-light-studio/out/`. It needs JDK 8 to 17, Android build-tools, an API 19 `android.jar`, HMG-API's mod SDK, and your own signing keys; the variables are listed at the top of the script. A build signed with a different author key installs as a different author, so it can't update an install of the official release.
+`gen5w-light-studio/build.sh` builds the app (twice: the HMG-API build and the NEMESIS-only build), the engine and all the release files into `gen5w-light-studio/out/`. It needs JDK 8 to 17, Android build-tools, an API 19 `android.jar`, HMG-API's mod SDK, and your own signing keys; the variables are listed at the top of the script. A build signed with a different author key installs as a different author, so it can't update an install of the official release.
 
 ## Support
 

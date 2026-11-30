@@ -8,6 +8,11 @@ restore() {
     exit 0
 }
 trap restore TERM INT HUP
+# the NEMESIS-only Light Studio is on this unit: it drives the light, this one stays idle
+if [ -f /data/lightstudio/engine.jar ]; then
+    echo "the NEMESIS-only Light Studio is installed: this copy does nothing (remove one of them)"
+    while :; do sleep 3600; done
+fi
 CLASSPATH=$J app_process /system/bin com.deflight.lightstudio.engine.Engine run &
 wait $!
 echo "engine exited ($?)"

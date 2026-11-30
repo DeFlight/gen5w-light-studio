@@ -8,7 +8,8 @@
 #   APP_KEYSTORE   keystore (.p12) that signs the app; APP_KEYSTORE_PASS its password
 #   HMGAPI_CP      classpath holding hmgapi.engine.Signing (HMG-API's mod SDK)
 #   MOD_KEY        the mod's HMG-API author key
-#   MKNEMESISMOD   HMG-API's tools/mknemesismod.sh (optional: the NEMESIS zips)
+#   MKNEMESISMOD   HMG-API's tools/mknemesismod.sh (optional: the HMG-API mod as a NEMESIS
+#                  package, needing HMG-API; not part of a release, see the NEMESIS-only package)
 # Keys never go in this repository.
 set -eu
 cd "$(dirname "$0")"
