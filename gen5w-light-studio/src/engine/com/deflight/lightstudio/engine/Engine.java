@@ -295,6 +295,7 @@ public final class Engine {
 
     static void run() throws Exception {
         log("Light Studio engine started");
+        waitForCar();
         if (!lookUp()) { while (true) Thread.sleep(3600000); }   // stays up, touches nothing
         Want w = null; String wk = "";
         long nextRead = 0, t0 = System.currentTimeMillis(), lastFrame = 0;
@@ -318,8 +319,15 @@ public final class Engine {
                 holding = false;
                 lastTop = lastBottom = -2; lastBright = -1;
             } else if (w != null) {
-                if (!holding || !saved().exists()) { take(); holding = true; lastAll = 0; }
-                if (now - lastFrame >= 200) { frame(w, now - t0, now); lastFrame = now; }
+                try {
+                    if (!holding || !saved().exists()) { take(); holding = true; lastAll = 0; }
+                    if (now - lastFrame >= 200) { frame(w, now - t0, now); lastFrame = now; }
+                } catch (IOException e) {
+                    // a car service went away (restarting): wait for it, then send everything again
+                    log("lost the car's light service (" + e.getMessage() + "): waiting for it");
+                    waitForCar();
+                    lastTop = lastBottom = -2; lastBright = -1; lastAll = 0; lastFrame = 0;
+                }
             }
             Thread.sleep(100);
         }
@@ -502,6 +510,25 @@ public final class Engine {
 
     static IBinder sysB, usmB;
     static Method getService;
+
+    /**
+     * Until the car's services are up. NEMESIS can start the engine a few seconds into a cold boot,
+     * before the head unit's services exist (seen on a 2022 Sonata, #4): the light's system service
+     * first, then up to a minute more for USM, which a car without a dual light may not have.
+     */
+    static void waitForCar() throws Exception {
+        long t0 = System.currentTimeMillis();
+        boolean said = false;
+        while (binder(SYS) == null) {
+            if (!said) { log("waiting for the car's services"); said = true; }
+            Thread.sleep(2000);
+        }
+        long sys = System.currentTimeMillis();
+        while (binder(USM) == null && System.currentTimeMillis() - sys < 60000) Thread.sleep(2000);
+        sysB = usmB = null;   // fresh binders
+        if (said) log("the car's services are up after " + (System.currentTimeMillis() - t0) / 1000 + " s"
+            + (binder(USM) == null ? " (no USM service)" : ""));
+    }
 
     static IBinder binder(String name) throws Exception {
         if (getService == null) getService = Class.forName("android.os.ServiceManager").getMethod("getService", String.class);

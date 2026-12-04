@@ -24,8 +24,13 @@ restore() {
     exit 0
 }
 trap restore TERM INT HUP
-CLASSPATH=$J app_process /system/bin com.deflight.lightstudio.engine.Engine run >> $LOG 2>&1 &
-E=$!
-wait $E
-echo "engine exited ($?)" >> $LOG
-rm -f $D/engine.pid
+# NEMESIS doesn't restart a background service: an engine that stops on an error is started
+# again here after 10 s (the engine itself waits for the car's services first)
+while :; do
+    CLASSPATH=$J app_process /system/bin com.deflight.lightstudio.engine.Engine run >> $LOG 2>&1 &
+    E=$!
+    wait $E
+    echo "engine exited ($?): starting it again in 10 s" >> $LOG
+    E=
+    sleep 10
+done
