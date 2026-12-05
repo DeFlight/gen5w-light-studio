@@ -1,10 +1,16 @@
 #!/system/bin/sh
 # NEMESIS postinstall (full root, cwd the installed package): the engine into
-# /data/lightstudio and the app, install and update alike. NEMESIS then starts the
+# /data/nemesis/lightstudio and the app, install and update alike. NEMESIS then starts the
 # engine service ([service.0]).
 umask 077
-D=${ROOT:-}/data/lightstudio
-mkdir -p $D
+D=${ROOT:-}/data/nemesis/lightstudio
+mkdir -p $D || { echo "couldn't create $D"; exit 1; }
+# 1.0.8 and earlier used /data/lightstudio: keep its saved car settings, then remove it
+OLD=${ROOT:-}/data/lightstudio
+if [ -d $OLD ]; then
+    [ -f $OLD/saved.txt ] && [ ! -f $D/saved.txt ] && cp -f $OLD/saved.txt $D/saved.txt
+    rm -rf $OLD
+fi
 cp -f payload/engine.jar $D/engine.jar || { echo "couldn't copy the engine"; exit 1; }
 # this head unit installs only OEM-signed apps while sys.boot_completed is 1 (as NEMESIS does)
 b=$(getprop sys.boot_completed)

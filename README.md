@@ -134,7 +134,7 @@ Some cars (the Kia EV6, for one) have one ambient light, not an upper and a lowe
 
 **May work** on other Gen5W Hyundai and Kia cars with a 64-color ambient light. Light Studio looks up the light's calls on the car and leaves the lights alone if they aren't there. Genesis cars aren't known yet and get the Hyundai colors.
 
-Tried it on another car, or something doesn't work? Please [report a bug](../../issues/new?template=bug-report.yml) or [say it works on your car](../../issues/new?template=works-on-my-car.yml). The forms ask for your car and its software, the versions and, for a bug, what you set, what the lights did and the Light Studio log: a screenshot from the HMG-API app, or `/data/lightstudio/engine.log` with the NEMESIS-only version.
+Tried it on another car, or something doesn't work? Please [report a bug](../../issues/new?template=bug-report.yml) or [say it works on your car](../../issues/new?template=works-on-my-car.yml). The forms ask for your car and its software, the versions and, for a bug, what you set, what the lights did and the Light Studio log: a screenshot from the HMG-API app, or, with the NEMESIS-only version, the engine log from NEMESIS Manager (Logs, then Copy to USB).
 
 ## Install
 

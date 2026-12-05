@@ -52,7 +52,7 @@ body:
     id: log
     attributes:
       label: Light Studio log
-      description: "With HMG-API: in the HMG-API app, open Gen5W Light Studio and screenshot its log (the \"service engine\" part) right after it happens. NEMESIS only: /data/lightstudio/engine.log from the head unit. Attach it here."
+      description: "With HMG-API: in the HMG-API app, open Gen5W Light Studio and screenshot its log (the \"service engine\" part) right after it happens. NEMESIS only: in NEMESIS Manager, Logs, the Light Studio engine log (Copy to USB puts it in NEMESIS-logs on the stick). Attach it here."
     validations:
       required: true
   - type: textarea

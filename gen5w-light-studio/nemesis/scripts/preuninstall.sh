@@ -3,7 +3,7 @@
 # (the new package already staged). Both: stop the engine, which puts the car's own light
 # back. An uninstall also removes the app and Light Studio's files.
 umask 077
-D=${ROOT:-}/data/lightstudio
+D=${ROOT:-}/data/nemesis/lightstudio
 STAGE=${ROOT:-}/data/local/tmp/nemesis/stage/deflight.lightstudio
 if [ -f $D/engine.pid ]; then
     kill "$(cat $D/engine.pid)" 2>/dev/null
