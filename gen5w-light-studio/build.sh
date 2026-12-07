@@ -52,6 +52,7 @@ fi
 NV=$(echo "$V" | sed 's/-.*//')
 N=$B/nemesis-only/pkg && mkdir -p $N/payload $B/nemesis-only/usb/packages
 cp -r nemesis/bin nemesis/scripts $N/
+cp icon/icon.png $N/icon.png   # favicon: the Store, My Packages and Package Manager
 sed -e "s/@PACKAGE_VERSION@/$NV/" -e "s/@VERSION@/$V/" nemesis/NEMESIS.data.in > $N/NEMESIS.data
 # its own app build: Route.NEMESIS_ONLY, so the app never contacts HMG-API
 NA=$B/nemesis-only/app && rm -rf $NA && mkdir -p $NA/src $NA/classes $NA/dex
