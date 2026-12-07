@@ -46,6 +46,8 @@ if [ -n "${MKNEMESISMOD:-}" ]; then
     sh "$MKNEMESISMOD" "$PWD/out/$ID-v$V.zip" "$PWD/$B/nemesis" >/dev/null
     mv $B/nemesis/*-nemesis.zip out/$ID-v$V-nemesis-usb.zip
     mv $B/nemesis/*-nemesis-package.zip out/$ID-v$V-nemesis-package.zip
+    # the NEMESIS Store's icon, on the NEMESIS package only (HMG-API's tool adds none)
+    sh tools/nemesis-favicon.sh out/$ID-v$V-nemesis-package.zip icon/icon.png out/$ID-v$V-nemesis-usb.zip
 fi
 
 # the NEMESIS-only package (no HMG-API): nemesis/ with the app and engine as its payload
