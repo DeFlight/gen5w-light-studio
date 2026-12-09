@@ -299,7 +299,7 @@ public final class Engine {
         if (!lookUp()) { while (true) Thread.sleep(3600000); }   // stays up, touches nothing
         Want w = null; String wk = "";
         long nextRead = 0, t0 = System.currentTimeMillis(), lastFrame = 0;
-        boolean holding = false;   // take() runs once at start: it keeps a saved.txt left from before and sends the links off again
+        boolean holding = false, blocked = false;   // take() runs once at start: it keeps a saved.txt left from before and sends the links off again
         if (saved().exists()) log("found the owner's saved light settings from before: keeping them");
         while (true) {
             long now = System.currentTimeMillis();
@@ -312,9 +312,13 @@ public final class Engine {
                     }
                     w = n; wk = n.key();
                 }
+                boolean b = blocked();
+                if (b != blocked) log(b ? "the owner's Block mod light control switch is on: the car's own light, Light Studio stays idle"
+                                        : "the owner's Block mod light control switch is off again");
+                blocked = b;
                 nextRead = now + 1000;
             }
-            if (w != null && !w.on) {
+            if (blocked || (w != null && !w.on)) {
                 if (saved().exists()) restore();
                 holding = false;
                 lastTop = lastBottom = -2; lastBright = -1;
@@ -332,6 +336,11 @@ public final class Engine {
             Thread.sleep(100);
         }
     }
+
+    /** HMG-API's owner switch "Block mod light control" (docs/vehicle-commands.md section 5): no mod may change the light */
+    static final File BLOCK = new File("/data/hmgapi/settings/allow/block_ambient_light");
+
+    static boolean blocked() { return BLOCK.exists(); }
 
     static int period(String speed) { return "slow".equals(speed) ? 6000 : "fast".equals(speed) ? 1200 : 3000; }
 
