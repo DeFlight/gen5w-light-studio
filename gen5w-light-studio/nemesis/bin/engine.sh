@@ -10,11 +10,17 @@ J=$D/engine.jar
 mkdir -p $D
 export LS_DATA=$D
 export LS_SETTINGS=/data/data/com.deflight.lightstudio/files/settings.json
-# one engine at a time
-if [ -f $D/engine.pid ] && kill -0 "$(cat $D/engine.pid)" 2>/dev/null; then
-    echo "already running"; exit 0
+# one engine at a time. engine.pid holds the pid and this boot's id: after a restart of the
+# head unit, an old pid can belong to another process, so it only counts from this boot
+B=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)
+if [ -f $D/engine.pid ]; then
+    read p b < $D/engine.pid
+    if [ -n "$p" ] && [ "$b" = "$B" ] && kill -0 "$p" 2>/dev/null; then
+        echo "already running"; exit 0
+    fi
+    echo "starting (engine.pid was from before: $p)"
 fi
-echo $$ > $D/engine.pid
+echo "$$ $B" > $D/engine.pid
 restore() {
     echo "stopping: putting the car's own light back"
     [ -n "$E" ] && kill "$E" 2>/dev/null
