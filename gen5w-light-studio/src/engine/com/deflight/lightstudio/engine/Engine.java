@@ -89,13 +89,31 @@ public final class Engine {
             return false;
         }
         if (DL_ALL < 0 || DL_COLOR < 0) log("no lower light calls on this car: upper light only");
-        int mode = usmGet(DL_GMODE), color = usmGet(DL_GCOLOR);
-        log("the car's dual light: mode " + mode + ", color " + color + ", speed " + usmGet(DL_GSPEED)
-            + ", lower (" + usmGet(DL_R) + "," + usmGet(DL_G) + "," + usmGet(DL_B) + ")");
-        // a car without a dual light reports 0 for both (an EV6); the Ioniq 6 reports 1 or 2
-        noDual = DL_ALL < 0 || DL_COLOR < 0 || mode <= 0 && color <= 0;
-        if (noDual) log("no dual light on this car: one light, no USM calls");
+        checkDual(true);
         return true;
+    }
+
+    static long nextDualCheck;
+
+    /**
+     * Whether the car has the lower (dual) light. A car without one reports mode 0 and color 0
+     * (an EV6); the Ioniq 6 reports 1 or 2. Right after the head unit restarts (a crash), USM can
+     * answer 0 and 0 for a while on an Ioniq 6 too (#6), so while it says "none", the engine asks
+     * again every 15 s and takes the lower light up as soon as it's there.
+     */
+    static void checkDual(boolean first) {
+        if (DL_ALL < 0 || DL_COLOR < 0) { noDual = true; return; }
+        int mode = usmGet(DL_GMODE), color = usmGet(DL_GCOLOR);
+        boolean none = mode <= 0 && color <= 0;
+        if (first) {
+            log("the car's dual light: mode " + mode + ", color " + color + ", speed " + usmGet(DL_GSPEED)
+                + ", lower (" + usmGet(DL_R) + "," + usmGet(DL_G) + "," + usmGet(DL_B) + ")");
+            if (none) log("no dual light reported (yet): upper light only, asking again every 15 s");
+        } else if (!none) {
+            log("the car's dual light is there now (mode " + mode + ", color " + color + "): lower light on");
+        }
+        noDual = none;
+        nextDualCheck = System.currentTimeMillis() + 15000;
     }
 
     /** a call's number on this car, after checking the method takes what Light Studio sends; -1 if not */
@@ -312,6 +330,13 @@ public final class Engine {
                     }
                     w = n; wk = n.key();
                 }
+                if (noDual && now >= nextDualCheck) {
+                    checkDual(false);
+                    if (!noDual) {   // the lower light came up: keep its own settings, set it up, send it again
+                        keepUsm();
+                        holding = false; lastBottom = -2; lastAll = 0;
+                    }
+                }
                 boolean b = blocked();
                 if (b != blocked) log(b ? "the owner's Block mod light control switch is on: the car's own light, Light Studio stays idle"
                                         : "the owner's Block mod light control switch is off again");
@@ -330,6 +355,7 @@ public final class Engine {
                     // a car service went away (restarting): wait for it, then send everything again
                     log("lost the car's light service (" + e.getMessage() + "): waiting for it");
                     waitForCar();
+                    checkDual(true);
                     lastTop = lastBottom = -2; lastBright = -1; lastAll = 0; lastFrame = 0;
                 }
             }
@@ -450,6 +476,25 @@ public final class Engine {
         o[6] = usmGet(DL_GCOLOR); o[7] = usmGet(DL_GSPEED);
         o[8] = usmGet(DL_R); o[9] = usmGet(DL_G); o[10] = usmGet(DL_B);
         return o;
+    }
+
+    /**
+     * The owner's dual light settings into saved.txt when it was kept while USM still said "none"
+     * (#6). Light Studio sent nothing to USM until now, so what it says is the owner's own.
+     */
+    static void keepUsm() {
+        int[] o = owner();
+        if (o == null || o.length < 11 || o[6] > 0) return;
+        o[6] = usmGet(DL_GCOLOR); o[7] = usmGet(DL_GSPEED);
+        o[8] = usmGet(DL_R); o[9] = usmGet(DL_G); o[10] = usmGet(DL_B);
+        StringBuilder b = new StringBuilder();
+        for (int v : o) b.append(v).append(' ');
+        try {
+            write(saved(), b.toString().trim());
+            log("kept the car's own dual light settings too, to put back later");
+        } catch (Exception e) {
+            log("keeping the dual light settings: " + e);
+        }
     }
 
     /** the owner's own upper / lower colour, from what take() kept (-1: not known) */
